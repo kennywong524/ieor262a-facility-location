@@ -401,9 +401,10 @@ for every $(x,y)\in\mathcal X$ and $k=1,2$, and both weights are
 nonnegative. This proves concavity.
 
 \emph{Supergradient.}
-We now compute the supergradient of $w$ at $\lambda$. Fix $\lambda$ and take a minimizer $(x^*,y^*)$ from part~(a).
-It remains feasible for every $\bar\lambda$ because $\mathcal X$
-does not depend on the multipliers. Hence
+We now compute the supergradient of $w$ at $\lambda$.
+Fix $\lambda\in\mathbb R^{|J|}$ and let $(x^*,y^*)$ minimize $L(x,y,\lambda)$ over $\mathcal X$. Define
+$\gamma_j=d_j-\sum_{i\in I}x_{ij}^*$ for each $j\in J$. To show that $\gamma$ is a supergradient at $\lambda$, let $\bar\lambda\in\mathbb R^{|J|}$ be any vector of demand multipliers. The point $(x^*,y^*)$ is still feasible in the minimization defining
+$w(\bar\lambda)$ because both minimizations use the same set $\mathcal X$. Therefore,
 \[
 \begin{aligned}
 w(\bar\lambda)
@@ -421,40 +422,11 @@ since it relaxes the same demand equations.
 \hfill$\square$
 \end{proofbox}
 
-\subsection*{(c) Subgradient method and computational bounds}
 % Give the initial multipliers, step size, and stopping rule. For S and L,
 % compare the best bound actually reached with the base LP, strengthened
 % LP, and IP values. Explain how the chosen track changes the computation.
 
-% In 2(c), after describing the subgradient update
-\noindent\emph{Prediction.}
-For the base model, we expect the best bound to approach the
-strengthened LP value from below. Part~1(c) gives the convex hull
-for each site. We use the demand residual from Proposition~4.9.1
-in the update of Section~4.9.2 (pp.~287--288).
-
-\noindent\emph{Result.}
-Starting from $\lambda=0$, we took 5,000 steps of length
-$10/\sqrt{t}$ in the normalized supergradient direction, with $t$
-starting at 1. The best base-model bound was $48{,}673.25$, compared
-with $40{,}480.69$ for the original LP, $48{,}696.70$ for the
-strengthened LP, and $49{,}932.72$ for the IP. For Track C the
-corresponding values were $48{,}673.96$, $34{,}970.51$,
-$48{,}538.06$, and $49{,}932.72$. The equality predicted from
-Part~1(c) applies to the single-size base model.
-
-\noindent\emph{Prediction before initializing from LP duals.}
-With shipment bounds retained, the strengthened LP's optimal demand
-multipliers should recover its objective on the first base-model
-evaluation, by Part~1(c) and Proposition~4.8.3. Removing the shipment
-bounds changes the site subproblems, so the same prices can give a
-much lower first value.
-
-\noindent\emph{Result.}
-At Gurobi's strengthened-LP demand multipliers, the first base-model
-value was $48{,}696.70$ with shipment bounds and $-13{,}437.43$
-without them. In the latter run the best value reached $40{,}428.70$
-after 5,000 evaluations.
+ \input{part2c}
 
 \subsection*{(d) Shipment bounds and initialization from LP duals}
 % Remove x_ij <= d_j and repeat the comparison. Use Part 1(c) and

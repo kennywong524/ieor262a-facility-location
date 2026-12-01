@@ -1,0 +1,79 @@
+% Insert this section with \input{part2c}. The existing report loads
+% amsmath, amssymb, booktabs, and fvextra.
+\subsection*{(c) Subgradient method and computational bounds}
+
+We started at $\lambda^1=0$ and kept the shipment bounds
+$x_{ij}\le d_j$. At iteration $t$, let $x^t$ be the shipments
+chosen in part~(a). Using Proposition~4.9.1 and Section~4.9.2,
+we updated the unrestricted demand multipliers by
+\[
+  \gamma_j^t=d_j-\sum_{i\in I}x_{ij}^t,\qquad
+  \lambda^{t+1}=\lambda^t+\frac{10}{\sqrt{t}}\,
+     \frac{\gamma^t}{\lVert\gamma^t\rVert_2}.
+\]
+A shortage raises the customer's multiplier, which lowers its reduced
+shipping cost $c_{ij}-\lambda_j$ in the next iteration. We stopped before
+an update if $\lVert\gamma^t\rVert_\infty\le 10^{-3}$ or after
+$5{,}000$ evaluations. We report the largest value observed,
+$\widehat w=\max_{1\le t\le T}w(\lambda^t)$, where $T$ is the
+number of evaluations. For Track~C, the same update uses the shipments
+from the best closed, small, or large choice at each site.
+
+\noindent\emph{Prediction.}
+We expected $\widehat w$ for (CFL) to approach the strengthened LP
+value from below. Part~1(c) gives the exact convex hull for each site,
+so LP duality (Proposition~4.8.3) gives
+$\max_\lambda w(\lambda)=z_{\mathrm{LP}}(\mathrm{CFL}^+)$.
+
+\noindent\emph{Pyomo output for the LPs and IP, with the best subgradient bound:}\hfill%
+\href{https://github.com/kennywong524/ieor262a-facility-location}{\underline{GitHub code}}\par
+
+\begin{proofbox}
+\begin{Verbatim}[fontsize=\small]
+Family S | ratio 4 | seed 301
+Model           LP         LP+      Best w          IP
+CFL      40,480.69   48,696.70   48,673.25   49,932.72
+CFL-C    34,970.51   48,538.06   48,673.96   49,932.72
+\end{Verbatim}
+\end{proofbox}
+\noindent\emph{Result.}
+For seed~301 and ratio~4, the (CFL) bound fell short of the strengthened
+LP by $23.45$ on family~S and $110.44$ on family~L. Across all nine
+instances per family, the shortfall was below $0.05\%$ on S and
+$0.17\%$ on L, relative to the strengthened LP. In the family~S
+example, Track~C exceeded its strengthened LP by $135.90$ and remained
+below its IP optimum. Part~1(c) describes the hull for one facility size.
+
+% Adding a table generated from licensed run will automatically replace
+% the preliminary table below.
+\IfFileExists{part2c_gurobi_table.tex}{\input{part2c_gurobi_table}}{%
+\begin{center}
+{\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{0.96}
+\begin{tabular}{@{}lrr@{\quad}rrrr@{\quad}rrrr@{}}\toprule
+& & & \multicolumn{4}{c}{(CFL)} & \multicolumn{4}{c}{Track C} \\
+\cmidrule(lr){4-7}\cmidrule(lr){8-11}
+Family & Seed & Ratio & LP & LP$^+$ & $\widehat w$ & IP & LP & LP$^+$ & $\widehat w$ & IP \\ \midrule
+S & 301 & 2 & 52,011.68 & 53,057.82 & 53,056.09 & 54,923.98 & 44,116.68 & 51,391.77 & 51,894.75 & 52,864.05 \\
+S & 301 & 4 & 40,480.69 & 48,696.70 & 48,673.25 & 49,932.72 & 34,970.51 & 48,538.06 & 48,673.96 & 49,932.72 \\
+S & 301 & 8 & 32,370.20 & 47,249.36 & 47,248.67 & 47,559.01 & 28,399.28 & 47,240.40 & 47,248.54 & 47,559.01 \\
+S & 302 & 2 & 64,019.53 & 65,785.46 & 65,781.28 & 66,032.07 & 52,755.40 & 58,015.29 & 58,096.62 & 58,879.26 \\
+S & 302 & 4 & 48,067.26 & 53,469.85 & 53,468.58 & 54,653.38 & 40,937.09 & 53,063.09 & 53,311.52 & 54,092.31 \\
+S & 302 & 8 & 37,555.17 & 51,054.98 & 51,052.81 & 52,161.78 & 32,437.37 & 50,185.38 & 51,052.81 & 52,161.78 \\
+S & 303 & 2 & 59,896.08 & 61,213.36 & 61,211.09 & 62,480.18 & 50,131.97 & 55,471.72 & 55,474.05 & 56,167.19 \\
+S & 303 & 4 & 45,631.24 & 51,794.82 & 51,782.81 & 52,167.99 & 38,886.96 & 50,410.09 & 51,308.22 & 51,876.02 \\
+S & 303 & 8 & 35,712.13 & 49,340.38 & 49,321.65 & 50,366.94 & 30,928.04 & 47,807.10 & 49,323.16 & 50,366.94 \\
+\midrule
+L & 301 & 2 & 283,303.53 & 285,044.14 & 285,006.59 & 286,165.40$^{\dagger}$ & 231,349.89 & 241,581.30 & 241,417.37 & 243,766.03$^{\dagger}$ \\
+L & 301 & 4 & 208,407.68 & 219,332.78 & 219,222.34 & 221,519.88$^{\dagger}$ & 173,735.88 & 203,991.92 & 204,206.30 & 205,557.21$^{\dagger}$ \\
+L & 301 & 8 & 157,306.52 & 188,674.56 & 188,360.32 & 191,078.68$^{\dagger}$ & 132,359.77 & 186,328.14 & 187,610.68 & 216,245.18$^{\dagger}$ \\
+L & 302 & 2 & 286,702.27 & 287,888.27 & 287,693.37 & 288,654.38$^{\dagger}$ & 234,242.26 & 242,100.79 & 241,934.85 & 244,021.79$^{\dagger}$ \\
+L & 302 & 4 & 211,764.12 & 220,500.14 & 220,421.97 & 222,496.22$^{\dagger}$ & 177,308.30 & 204,817.59 & 206,743.38 & 208,438.16$^{\dagger}$ \\
+L & 302 & 8 & 160,911.98 & 192,366.21 & 192,302.27 & 193,327.56$^{\dagger}$ & 135,931.77 & 190,547.89 & 191,603.10 & 207,676.83$^{\dagger}$ \\
+L & 303 & 2 & 279,310.56 & 280,559.93 & 280,474.44 & 281,219.08 & 229,305.54 & 236,473.81 & 236,453.14 & 237,908.71$^{\dagger}$ \\
+L & 303 & 4 & 207,353.61 & 215,123.90 & 215,108.89 & 215,883.82 & 173,362.09 & 199,628.52 & 200,721.94 & 201,335.56$^{\dagger}$ \\
+L & 303 & 8 & 157,446.57 & 186,033.63 & 185,973.21 & 187,110.39$^{\dagger}$ & 133,128.73 & 184,138.40 & 185,384.04 & 186,246.61$^{\dagger}$ \\
+\bottomrule\end{tabular}\par}
+\end{center}
+\noindent{\small Family S benchmarks use Pyomo/Gurobi. Family L benchmarks are independent HiGHS checks.\par}
+\noindent{\small $^{\dagger}$Feasible IP cost at the time limit. It is an upper bound on the integer optimum.\par}
+}
