@@ -13,3 +13,7 @@ gurobi.log
 /report/*.log
 /report/*.out
 /report/*.pdf
+/.family_l.lock
+/part2de_results*/.lock
+/part2de_results*/*.json
+/part2de_results*/*.tmp

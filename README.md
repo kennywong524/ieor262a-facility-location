@@ -31,6 +31,52 @@ python -m unittest discover -s tests -v
 
 For this instance, the strengthened LP objectives are 48,696.70 for CFL+ and 48,538.06 for CFL-C+. Both integer objectives are 49,932.72.
 
+## Reproduce Parts 2(c), 2(d), and 2(e)
+
+Use Python 3.12 with the team's conda environment. From this repository's root:
+
+```bash
+conda activate ieor262a
+python -m pip install -r requirements.txt
+```
+
+Part 2(c) compares the LPs and IP with the best bound from 5,000 normalized
+supergradient steps. To reproduce the report excerpt with Pyomo/Gurobi:
+
+```bash
+python part2c_compare.py --family S --seed 301 --ratio 4 --excerpt
+```
+
+The 36 rows in [part2c_results.csv](part2c_results.csv) include both models on
+both families. The large-instance IP values are transcribed from the team's
+[reported Gurobi table](report/part2c_gurobi_table.tex). A blank solver-bound
+or time-limit field means the table did not report that detail.
+To run fresh large-instance LP/IP benchmarks with your Gurobi license, use
+`python -u run_family_l.py`. It saves each case in `part2c_gurobi.csv` and
+regenerates `part2c_gurobi_table.tex`. For an independent rerun of all
+subgradient, LP and IP values, use `python part2c_compare.py`.
+
+For 2(d) and 2(e), run:
+
+```bash
+python -u run_part2de.py
+```
+
+This command works in a fresh clone. It uses the checked-in 2(c) benchmarks,
+or rows from a local `part2c_gurobi.csv` if available. Use
+`--family S --seed 301 --ratio 4` to try one instance. On macOS, prefix the
+command with `caffeinate -i` for an overnight run. Family L needs a Gurobi
+license that supports full-size models.
+
+Part 2(d) solves each strengthened LP to read its demand multipliers. It
+compares zero and LP-dual starts after removing shipment bounds and also
+evaluates the bounded version from the LP-dual start. Part 2(e) retains
+shipment bounds and aggregate capacity. A dynamic program solves the
+covering knapsack exactly at each multiplier vector. The runner checks the
+saved prices against their reported 2(c) values, writes completed cases to
+`part2de_results/`, and resumes there on the next run. See
+`part2de_results.csv` for full precision and `part2de_table.tex` for Overleaf.
+
 ## Files
 
 | File | Purpose |
