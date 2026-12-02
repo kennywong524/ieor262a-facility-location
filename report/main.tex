@@ -10,6 +10,7 @@
 \usepackage{fvextra}
 \tcbset{before skip=4pt, after skip=4pt, top=1mm, bottom=1mm}
 \usepackage[hidelinks]{hyperref}
+\usepackage{capt-of}
 
 \theoremstyle{definition}
 \newtheorem{proposition}{Proposition}
@@ -270,38 +271,28 @@ $z_{\mathrm{LP}}\le z_{\mathrm{IP}}$ for both (CFL) and (CFL-C).
 % Write the Lagrangian and collect the terms for one site. For an open site,
 % derive the order in which customers receive capacity (Remark 5.3.3).
 % Compare that value with the cost of keeping the site closed.
-The Lagrangian dual function is
+\begingroup
+\setlength{\abovedisplayskip}{4pt}
+\setlength{\belowdisplayskip}{4pt}
+\setlength{\abovedisplayshortskip}{2pt}
+\setlength{\belowdisplayshortskip}{2pt}
+\setlength{\jot}{1pt}
+\setlength{\parskip}{2pt}
+The dual function is $w(\lambda)=\min_{x,y}L(x,y,\lambda)$, where
 \[
-\begin{aligned}
-w(\lambda)=\min_{x,y}\quad
-    & L(x,y,\lambda) \\[0.3em]
-    ={}&
-    \sum_{i\in I} f_i y_i
-    +\sum_{i\in I}\sum_{j\in J}c_{ij}x_{ij}
-    +\sum_{j\in J}\lambda_j
-    \left(d_j-\sum_{i\in I}x_{ij}\right) \\[0.5em]
-    ={}&
-    \sum_{j\in J}\lambda_j d_j
-    +\sum_{i\in I}
-    \left[
-        f_i y_i+
-        \sum_{j\in J}(c_{ij}-\lambda_j)x_{ij}
-    \right] \\[0.8em]
-\text{s.t.}\quad
-    & \sum_{j\in J}x_{ij}\leq q_i y_i
-    && i\in I, \\
-    & 0\leq x_{ij}\leq d_j
-    && i\in I,\ j\in J, \\
-    & y_i\in\{0,1\}
-    && i\in I.
-\end{aligned}
+L(x,y,\lambda)=\sum_i f_i y_i+\sum_{i,j}c_{ij}x_{ij}
++\sum_j\lambda_j\Bigl(d_j-\sum_i x_{ij}\Bigr)
+=\sum_j\lambda_j d_j+\sum_i\Bigl[f_i y_i+\sum_j(c_{ij}-\lambda_j)x_{ij}\Bigr].
 \]
+The minimum is over $y_i\in\{0,1\}$, $\sum_j x_{ij}\le q_i y_i$
+for each $i\in I$, and $0\le x_{ij}\le d_j$ for each
+$(i,j)\in I\times J$.
 The $\sum_{j\in J}\lambda_jd_j$ term in the lagrangian is constant. All constraints can be separated for $i \in I$ and the objective function sums over $i \in I$, so $w$ can be separated its ith problem $w_i$ (per site i): 
-\[
+\(
 w(\lambda)=
 \sum_{j\in J}\lambda_jd_j+
 \sum_{i\in I}w_i(\lambda) \quad 
-\]
+\)
 \text{where each facility subproblem is}
 \[
 \boxed{
@@ -319,53 +310,30 @@ w_i(\lambda)=
 }
 \]
 Each facility subproblem can be split into 2 cases: 
-\paragraph{Case 1: The facility is closed ($y_i = 0$):}
-By the demand constraint $\sum_{j\in J}x_{ij}\leq q_i y_i$ , $x_{ij}=0\ \forall j \in J$. 
-$$y_i=0, \quad x_{ij}=0, \quad w_i^{closed}(\lambda)=0$$
-\paragraph{Case 2: The facility is open ($y_i = 1$):}
-This results in the subproblem being
-\[
-\begin{aligned}
-\min_{x_i}\quad
-    & f_i+\sum_{j\in J}(c_{ij}-\lambda_j)x_{ij} \\
-\text{s.t.}\quad
-    & \sum_{j\in J}x_{ij}\leq q_i, \\
-    & 0\leq x_{ij}\leq d_j
-    && j\in J.
-\end{aligned}
-\]
-This is a continuous knapsack problem with capacity $q_i$ and upper bound on allocation $d_j$. This can be solved with a greedy approach where we sort customer $j$ in increasing order of the reduced cost $(c_{ij}-\lambda_j)$. Considering this increasing order, if $c_{ij}-\lambda_j<0$, we allocate all of customer $j$'s demand $d_j$ as $x_{ij}$ while respecting its total capacity $q_i$. Stop when the facility capacity is exhausted and then take a fraction of the next customer's demand or when all remaining reduced costs are nonnegative. This is the same process as in Remark 5.3.3 and results in 
-\[
-w_i^{\mathrm{open}}(\lambda)
-=
-f_i+\sum_{j\in J}(c_{ij}-\lambda_j)x_{ij}^*.
-\]
+\noindent\textbf{Case 1: Closed ($y_i=0$).}
+The capacity constraint $\sum_{j\in J}x_{ij}\le q_i y_i=0$ and nonnegativity force $x_{ij}=0$ for every $j\in J$, so $w_i^{\mathrm{closed}}(\lambda)=0$.
+\noindent\textbf{Case 2: Open ($y_i=1$).}
+We minimize $f_i+\sum_{j\in J}(c_{ij}-\lambda_j)x_{ij}$ over
+shipments $x_i$ subject to $\sum_{j\in J}x_{ij}\le q_i$ and $0\le x_{ij}\le d_j$ for every $j\in J$.
+This is a continuous knapsack problem with capacity $q_i$ and upper bound on allocation $d_j$. This can be solved with a greedy approach where we sort customer $j$ in increasing order of the reduced cost $(c_{ij}-\lambda_j)$. Considering this increasing order, if $c_{ij}-\lambda_j<0$, we allocate all of customer $j$'s demand $d_j$ as $x_{ij}$ while respecting its total capacity $q_i$. Stop when the facility capacity is exhausted and then take a fraction of the next customer's demand or when all remaining reduced costs are nonnegative. By Remark~5.3.3, the greedy shipments $x_{ij}^*$ give
+$w_i^{\mathrm{open}}(\lambda)=f_i+\sum_{j\in J}(c_{ij}-\lambda_j)x_{ij}^*$. Since closing costs zero, $w_i(\lambda)=\min\{0,w_i^{\mathrm{open}}(\lambda)\}$. Opening is cheaper when the shipping savings exceed $f_i$. At equality, either choice is optimal.
 
-Finally, if we compare the two alternatives of opening or closing the facility, we only open the facility if the reduced cost's benefits is more than the cost of opening, $f_i + \sum_{j\in J}(c_{ij}-\lambda_j)x_{ij}^* <0$:
-\[
-\boxed{
-w_i(\lambda)=
-\min\left\{
-0,\;
-f_i+\sum_{j\in J}(c_{ij}-\lambda_j)x_{ij}^*
-\right\}.
-}
-\]
-\noindent\emph{Prediction.} With $\lambda_j=40$ for every customer, we expect some sites to open because the savings on routes with $c_{ij}<40$ can cover the fixed cost. Since the greedy rule solves each site's knapsack exactly, it should give the same bound as Gurobi.
-
+\noindent\emph{Prediction.} With $\lambda_j=40$ for all $j$, we expect some sites to open because savings on routes with $c_{ij}<40$ can cover the fixed cost. The greedy rule solves each site's knapsack exactly,
+so its bound should match Gurobi's.
 \noindent\emph{Pyomo output:}\hfill%
 \href{https://github.com/kennywong524/ieor262a-facility-location}{\underline{GitHub code}}\par
 
 \begin{proofbox}
-\begin{verbatim}
+\begin{Verbatim}[breaklines=true,fontsize=\fontsize{8}{7.2}\selectfont]
 Family S, ratio 4, seed 301, lambda[j] = 40
 Model      Greedy w     Pyomo w   Site choices
 CFL       13,950.68   13,950.68   14 open, 6 closed
 CFL-C    -10,793.31  -10,793.31   3 small, 12 large, 5 closed
-\end{verbatim}
+\end{Verbatim}
 \end{proofbox}
 \noindent\emph{Result.}
-Both the greedy method and Pyomo results were the same at every site. The base model opened 14 of 20 sites and gave $w(40\mathbf{1})=13{,}950.68$. Track C opened 3 small and 12 large facilities and gave $w_{\mathrm C}(40\mathbf{1})=-10{,}793.31$. Track C's bound is negative at these multipliers because, once demand is relaxed, several sites can each earn the $40$-per-unit credit for shipping to the samecustomer, even when their combined shipments exceed that customer's demand.
+Both the greedy method and Pyomo results were the same at every site. The base model opened 14 of 20 sites and gave $w(40\mathbf{1})=13{,}950.68$. Track C opened 3 small and 12 large facilities and gave $w_{\mathrm C}(40\mathbf{1})=-10{,}793.31$. Track C's bound is negative at these multipliers because, once demand is relaxed, several sites can each earn the $40$-per-unit credit for shipping to the same customer, even when their combined shipments exceed that customer's demand.
+\endgroup
 \subsection*{(b) Concavity and a supergradient}
 % Prove concavity of w(lambda). Derive a supergradient from the shipments
 % chosen in (a), checking its sign against your demand-multiplier convention.
@@ -435,47 +403,45 @@ since it relaxes the same demand equations.
 % well as the best value reached.
 % In 2(d), keep the two experiments separate
 \noindent\emph{Prediction before removing the shipment bounds.}
-Removing $x_{ij}\le d_j$ lets an open site send its entire capacity
-to one customer. We therefore expect a weaker bound. For the base
-model, the resulting single-site hull has only nonnegativity,
-capacity, and $0\le y_i\le1$. By LP duality
-(Proposition~4.8.3, p.~264), the best possible dual bound is now
-the original LP value.
+Removing $x_{ij}\le d_j$ lets an open site send its entire capacity to one customer. We therefore expect a weaker bound. For the base model, the resulting single-site hull has only nonnegativity, capacity, and $0\le y_i\le1$. By LP duality (Proposition~4.8.3, p.~264), the best possible dual bound is now the original LP value. Let $D=\sum_j d_j$. In the original LP, $D=\sum_{i,j}x_{ij}\le\sum_i q_i y_i$, so adding aggregate capacity leaves the LP bound unchanged. For fixed $\lambda$, let $a_i(\lambda)$ be the cost of opening site $i$ from part~(a),including  its fixed cost and optimal reduced shipping cost.
+A closed site costs zero, so the remaining problem is
+\[
+w_{\mathrm{cover}}(\lambda)=\lambda^\top d+
+\min_{y\in\{0,1\}^{|I|}}
+\left\{\sum_i a_i(\lambda)y_i:\ \sum_i q_i y_i\ge D\right\}.
+\]
+This is a covering knapsack. Opening site $i$ costs $a_i(\lambda)$ and contributes $q_i$ units of capacity. For Track~C, each site contributes either zero, $q_i$, or $q_i^{(2)}$, with the corresponding
+closed, small, or large cost from part~(a). We solved this knapsack by dynamic programming at each evaluation.
 
 \noindent\emph{Result.}
-With the same zero start and 5,000 iterations, the best base-model
-bound fell from $48{,}673.25$ to $39{,}685.78$. It fell short of
-the original LP value of $40{,}480.69$ within the iteration limit.
-For Track C the best bound fell from $48{,}673.96$ to $34{,}258.02$.
+For Family~S, seed~301, ratio~4, retaining aggregate capacity raised the bound at $\lambda=0$ from zero to $28{,}125$ for (CFL) and $24{,}380$ for Track~C, as predicted. Once demand is relaxed, opening too little capacity is otherwise feasible, so excluding
+those choices can raise the Lagrangian minimum. With shipment bounds retained and a strengthened-LP dual start, the best bounds over 5,000 evaluations were $49{,}242$ and $49{,}246$, respectively (Table~\ref{tab:part2de}, \emph{Cover best}).
 
-
+\noindent\emph{Initialization from LP duals.}
+For family S, seed 301, ratio 4, we initialized $\lambda$ at the strengthened LP's optimal demand multipliers. With shipment bounds, the base model attained $48{,}696.70$ on the first evaluation,
+exactly its strengthened LP value. Track C started at $48{,}538.06$ and improved to $48{,}694.23$. Without shipment bounds, the same multipliers gave first values of $-12{,}339$ (CFL) and $-116{,}201$ (Track C). A site could now send its entire capacity to one customer with negative reduced cost. After 5,000 evaluations, the best bounds were $40{,}429$ and $34{,}914$, respectively. For both models, the LP-dual start gave a higher best bound than the zero start. Table~\ref{tab:part2de} reports the first and best LP-start bounds alongside the best zero-start bound for all Family~S and~L instances.
 
 \subsection*{(e) Aggregate capacity and the knapsack bound}
-% Check whether total open capacity >= total demand is implied by the
-% original LP. Retain it in the Lagrangian problem, derive the binary
-% knapsack, solve it exactly, and explain the change in the bound.
 
-% For the Dec 4 submission, end this part with a short plan for Part 3.
-% Specify who will run each comparison and which quantities the logs must save.
-
-% In 2(e), after deriving the aggregate-capacity knapsack
 \noindent\emph{Prediction.}
-Summing the demand and capacity constraints shows that the original
-LP already implies $\sum_i q_i y_i\ge\sum_j d_j$. Once demand is
-relaxed, however, the all-closed solution is available at $\lambda=0$.
-Keeping aggregate capacity rules it out, so we expect a strictly
-higher value at zero. The resulting site-selection problem is the
-covering form of the 0--1 knapsack in Definition~5.1.2 (p.~307).
-Exercise~4 of Section~5.8 (p.~413) explains why the choice of
-retained constraints matters.
+Let $D=\sum_j d_j$. In the original LP,
+$D=\sum_{i,j}x_{ij}\le\sum_i q_i y_i$, so adding aggregate capacity leaves the LP bound unchanged. Once demand is relaxed, closing every site gives cost zero at $\lambda=0$. Retaining aggregate capacity rules this out and forces us to pay an opening cost, so we expect a strictly higher bound at zero.
+
+For fixed $\lambda$, let $a_i(\lambda)=w_i^{\mathrm{open}}(\lambda)$
+be the open-site cost from 2(a), with shipment bounds retained. Since a closed site costs zero, the remaining problem is
+\[
+w_{\mathrm{cover}}(\lambda)=\lambda^\top d+
+\min_{y\in\{0,1\}^{|I|}}
+\left\{\sum_i a_i(\lambda)y_i:\ \sum_i q_i y_i\ge D\right\}.
+\]
+This is a 0--1 covering knapsack (Definition~5.1.2). For Track~C, each site contributes capacity $0$, $q_i$, or $q_i^{(2)}$ at its closed, small, or large cost from 2(a). We solved the knapsack exactly by dynamic programming at each evaluation.
 
 \noindent\emph{Result.}
-At $\lambda=0$, keeping aggregate capacity raised the base-model
-bound from zero to $28{,}125$ and the Track C bound from zero to
-$24{,}380$. Starting from each strengthened LP's demand multipliers,
-retaining the shipment bounds, and solving the capacity knapsack
-exactly at each evaluation, the best bounds over 5,000 evaluations
-were $49{,}241.32$ for the base model and $49{,}246.22$ for Track C.
+For Family~S, seed~301, ratio~4, retaining aggregate capacity raised the bound at $\lambda=0$ from zero to $28{,}125$ for CFL and $24{,}380$ for Track~C, as predicted. Starting from the strengthened LP's demand multipliers, the best bounds over 5,000 evaluations
+were $49{,}242$ and $49{,}246$, respectively
+(Table~\ref{tab:part2de}, \emph{Cover best}).
+
+\input{part2de_table}
 
 \section{LP gaps, branch and cut, and scaling}
 
