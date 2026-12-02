@@ -2,28 +2,19 @@
 % amsmath, amssymb, booktabs, and fvextra.
 \subsection*{(c) Subgradient method and computational bounds}
 
-We started at $\lambda^1=0$ and kept the shipment bounds
-$x_{ij}\le d_j$. At iteration $t$, let $x^t$ be the shipments
-chosen in part~(a). Using Proposition~4.9.1 and Section~4.9.2,
+We started at $\lambda^1=0$ and kept the shipment bounds $x_{ij}\le d_j$. At iteration $t$, let $x^t$ be the shipments chosen in part~(a). Using Proposition~4.9.1 and Section~4.9.2 in the textbook,
 we updated the unrestricted demand multipliers by
 \[
   \gamma_j^t=d_j-\sum_{i\in I}x_{ij}^t,\qquad
   \lambda^{t+1}=\lambda^t+\frac{10}{\sqrt{t}}\,
      \frac{\gamma^t}{\lVert\gamma^t\rVert_2}.
 \]
-A shortage raises the customer's multiplier, which lowers its reduced
-shipping cost $c_{ij}-\lambda_j$ in the next iteration. We stopped before
-an update if $\lVert\gamma^t\rVert_\infty\le 10^{-3}$ or after
-$5{,}000$ evaluations. We report the largest value observed,
-$\widehat w=\max_{1\le t\le T}w(\lambda^t)$, where $T$ is the
-number of evaluations. For Track~C, the same update uses the shipments
-from the best closed, small, or large choice at each site.
+A shortage raises the customer's multiplier, which lowers its reduced shipping cost $c_{ij}-\lambda_j$ in the next iteration. We stopped before an update if $\lVert\gamma^t\rVert_\infty\le 10^{-3}$ or after
+$5{,}000$ evaluations. We report the largest value observed, $\widehat w=\max_{1\le t\le T}w(\lambda^t)$, where $T$ is the number of evaluations. For Track~C, the same update uses the shipments from the best closed, small, or large choice at each site.
 
 \noindent\emph{Prediction.}
 We expected $\widehat w$ for (CFL) to approach the strengthened LP
-value from below. Part~1(c) gives the exact convex hull for each site,
-so LP duality (Proposition~4.8.3) gives
-$\max_\lambda w(\lambda)=z_{\mathrm{LP}}(\mathrm{CFL}^+)$.
+value from below. Part~1(c) gives the convex hull for each site, so LP duality will give $\max_\lambda w(\lambda)=z_{\mathrm{LP}}(\mathrm{CFL}^+)$.
 
 \noindent\emph{Pyomo output for the LPs and IP, with the best subgradient bound:}\hfill%
 \href{https://github.com/kennywong524/ieor262a-facility-location}{\underline{GitHub code}}\par
@@ -37,13 +28,8 @@ CFL-C    34,970.51   48,538.06   48,673.96   49,932.72
 \end{Verbatim}
 \end{proofbox}
 \noindent\emph{Result.}
-For seed~301 and ratio~4, the (CFL) bound fell short of the strengthened
-LP by $23.45$ on family~S and $110.44$ on family~L. Across all nine
-instances per family, the shortfall was below $0.05\%$ on S and
-$0.17\%$ on L, relative to the strengthened LP. In the family~S
-example, Track~C exceeded its strengthened LP by $135.90$ and remained
-below its IP optimum. Part~1(c) describes the hull for one facility size.
-
+The table below summarizes our result for both Family S and L. Across all nine instances per family, the shortfall was below $0.05\%$ on S and $0.17\%$ on L, relative to the strengthened LP. In the family~S example, Track~C exceeded its strengthened LP by $135.90$ and remained below its IP optimum. Part~1(c) describes the hull for one facility size and explains this difference. With shipment bounds, the single-site hull has $x_{ij}\le d_jy_i$, so Proposition~4.8.3 gives $\max_\lambda w(\lambda)=z_{\mathrm{LP}}(\mathrm{CFL}^+)$
+for the base model. Removing the bounds gives $\max_\lambda w(\lambda)=z_{\mathrm{LP}}(\mathrm{CFL})$.
 % Adding a table generated from licensed run will automatically replace
 % the preliminary table below.
 \IfFileExists{part2c_gurobi_table.tex}{\input{part2c_gurobi_table}}{%
