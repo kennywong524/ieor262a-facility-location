@@ -77,6 +77,19 @@ saved prices against their reported 2(c) values, writes completed cases to
 `part2de_results/`, and resumes there on the next run. See
 `part2de_results.csv` for full precision and `part2de_table.tex` for Overleaf.
 
+## Reproduce Part 3(a)
+
+```bash
+python part3a.py
+python -m unittest tests.test_part3a -v
+```
+
+The script reads the LP, LP$^+$ and IP values in `part2c_results.csv`, prints the
+integrality gaps $(z_{\mathrm{IP}}-z_{\mathrm{LP}})/z_{\mathrm{IP}}$ for (CFL) and (CFL+) on all
+eighteen Family S and L instances, and writes `report/part3a_table.tex`. Add
+`--resolve` to re-solve all 36 LP relaxations with Gurobi and check them against
+the saved values.
+
 ## Files
 
 | File | Purpose |
@@ -87,6 +100,8 @@ saved prices against their reported 2(c) values, writes completed cases to
 | `tests/test_setup.py` | Reproduces the setup row in the report |
 | `tests/test_part1a.py` | Checks the Part 1(a) solutions on Team 3's family S instances |
 | `tests/test_part1b.py` | Checks the fractional counterexample, shipment bounds, and integer objectives on all nine Team 3 instances |
+| `part3a.py` | Part 3(a) integrality gaps and the LaTeX table |
+| `tests/test_part3a.py` | Checks the bound ordering and the ratio trend used in Part 3(a) |
 | `report/main.tex` | Single-file LaTeX report with Parts 1–3 and writing notes |
 
 Compile from the repository root with `cd report` and `latexmk -pdf main.tex`, or upload `report/main.tex` to Overleaf.

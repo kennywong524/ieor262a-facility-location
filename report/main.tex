@@ -492,6 +492,56 @@ the best bound changes, and how many nodes are explored.
 \subsection*{(a) Integrality gaps and capacity ratios}
 % Compute (z_IP - z_LP)/z_IP for the base and strengthened formulations.
 % Use a small example to explain the effect of changing the capacity ratio.
+We solved the LP relaxations of (CFL) and $(\mathrm{CFL}^+)$ on all
+eighteen instances (\texttt{part3a.py}; the values are in the Part~2(c)
+table) and report $(z^*_{\mathrm{IP}}-z^*_{\mathrm{LP}})/z^*_{\mathrm{IP}}$.
+Both formulations have the same integer optimum, so the gaps differ only
+through the LP bound.
+
+\input{part3a_table}
+
+\noindent\emph{Formulation.}
+The gap of (CFL) is large and grows with the capacity ratio: on average
+4.2\%, 14.5\% and 29.7\% in family S at ratios 2, 4 and 8, and 0.7\%,
+4.8\% and 16.5\% in family L. Adding $x_{ij}\le d_jy_i$ cuts every gap to at
+most 3.4\%, with means between 0.2\% and 1.9\% and no clear trend in the
+ratio. The strengthened bound closes 36\% to 98\% of the original gap, and
+the share closed rises with the ratio (58\%, 88\% and 95\% on average in
+family S). The gaps of family L are smaller for both formulations. A likely reason
+is that with five times as many sites, each customer has more nearby sites,
+so consolidating demand at fully open sites costs the integer solution less
+extra transport.
+
+\noindent\emph{Why the ratio matters.}
+In the LP relaxation of (CFL), the only link between $x$ and $y$ is
+$\sum_j x_{ij}\le q_iy_i$, so an optimal solution sets
+$y_i=\sum_j x_{ij}/q_i$. The fixed cost then acts as a charge of $f_i/q_i$
+per unit shipped. The generator sets $f_i\approx 420\sqrt{q_i}$, so this
+charge falls like $1/\sqrt{q_i}$ as capacities grow; on family S, seed 301,
+the average of $f_i/q_i$ is 41.1, 30.0 and 21.2 at ratios 2, 4 and 8. The LP
+uses the cheap charge to spread demand over many partially open sites near
+the customers, while the integer solution pays $f_i$ in full and
+consolidates. On that instance the LP's fixed charge is within 15\% of the
+optimum's at every ratio, but its transport cost at ratio 8 is 12{,}677
+against 24{,}697, which is 79\% of the gap. When capacities are tight
+(ratio 2), the optimum already opens six sites at 97\% utilization, so the
+LP has little room to spread demand and the gap is small. The new inequality
+forces $y_i\ge x_{ij}/d_j$: a site that serves all of customer $j$ must be
+fully open whatever its capacity, so the per-unit discount disappears. At
+ratio 8 the $(\mathrm{CFL}^+)$ transport cost is 24{,}701, within 4 of the
+optimum's.
+
+\noindent\emph{Small example.}
+Two customers each demand 10 and are 4 cost units per unit apart. One
+candidate site sits at each customer, with $f=100$ and capacity $q=10\rho$,
+so $\rho$ is the capacity ratio. For $\rho\ge2$, the optimum opens one site
+and ships 10 units to the far customer, at cost $100+40=140$. The LP of
+(CFL) opens each site to $y=10/q=1/\rho$ and ships locally, at cost
+$200/\rho$. The gap is therefore 0\% at $\rho=1$, when both sites are needed,
+and 28.6\%, 64.3\% and 82.1\% at $\rho=2,4,8$. In $(\mathrm{CFL}^+)$, each
+customer needs $y_1+y_2\ge1$, so the LP pays at least 100 in fixed cost and
+$4(20-10(y_1+y_2))$ in transport. Its optimum is 140 at every $\rho$, and the
+gap is zero.
 
 \subsection*{(b) Primal heuristics and pruning}
 % Compare baseline with Heuristics=0.05. Report root gaps, nodes, and
