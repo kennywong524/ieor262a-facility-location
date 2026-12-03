@@ -1,7 +1,7 @@
 \documentclass[11pt]{article}
 \usepackage[
     top=0.5in,
-    bottom=0.65in,
+    bottom=0.45in,
     left=0.4in,
     right=0.4in
 ]{geometry}
@@ -22,8 +22,10 @@
     breakable, colback=white, colframe=black!50,
     boxrule=0.4pt, sharp corners
 }
-
+\usepackage{setspace}
 \begin{document}
+
+\setstretch{0.95}
 
 \begingroup
 \setlength{\parindent}{0pt}
@@ -320,6 +322,7 @@ $w_i^{\mathrm{open}}(\lambda)=f_i+\sum_{j\in J}(c_{ij}-\lambda_j)x_{ij}^*$. Sinc
 
 \noindent\emph{Prediction.} With $\lambda_j=40$ for all $j$, we expect some sites to open because savings on routes with $c_{ij}<40$ can cover the fixed cost. The greedy rule solves each site's knapsack exactly,
 so its bound should match Gurobi's.
+
 \noindent\emph{Pyomo output:}\hfill%
 \href{https://github.com/kennywong524/ieor262a-facility-location}{\underline{GitHub code}}\par
 
@@ -352,41 +355,24 @@ Let $\mathcal X$ be the feasible set retained in part~(a), so that
 $w(\lambda)=\min_{(x,y)\in\mathcal X}L(x,y,\lambda)$.
 
 \emph{Concavity.}
-We first show that $w$ is concave. Following Proposition~4.8.2 in the textbook, take $\lambda^1,\lambda^2\in\mathbb R^{|J|}$
-and $\theta\in[0,1]$. Write
-$\lambda^\theta=\theta\lambda^1+(1-\theta)\lambda^2$.
-Since $L(x,y,\cdot)$ is affine for each fixed $(x,y)$,
+We first show that $w$ is concave. Following Proposition~4.8.2 in the textbook, take $\lambda^1,\lambda^2\in\mathbb R^{|J|}$ and $\theta\in[0,1]$. Write $\lambda^\theta=\theta\lambda^1+(1-\theta)\lambda^2$. Since $L(x,y,\cdot)$ is affine for each fixed $(x,y)$,
 \[
-\begin{aligned}
 w(\lambda^\theta)
-&= \min_{(x,y)\in\mathcal X}
-   \bigl[\theta L(x,y,\lambda^1)+(1-\theta)L(x,y,\lambda^2)\bigr] \\
-&\ge \theta w(\lambda^1)+(1-\theta)w(\lambda^2).
-\end{aligned}
+=\min_{(x,y)\in\mathcal X}
+  \bigl[\theta L(x,y,\lambda^1)+(1-\theta)L(x,y,\lambda^2)\bigr]
+\ge \theta w(\lambda^1)+(1-\theta)w(\lambda^2).
 \]
-The inequality holds because $L(x,y,\lambda^k)\ge w(\lambda^k)$
-for every $(x,y)\in\mathcal X$ and $k=1,2$, and both weights are
-nonnegative. This proves concavity.
+The inequality holds because $L(x,y,\lambda^k)\ge w(\lambda^k)$ for every $(x,y)\in\mathcal X$ and $k=1,2$, and both weights are nonnegative. This proves concavity.
 
 \emph{Supergradient.}
-We now compute the supergradient of $w$ at $\lambda$.
-Fix $\lambda\in\mathbb R^{|J|}$ and let $(x^*,y^*)$ minimize $L(x,y,\lambda)$ over $\mathcal X$. Define
-$\gamma_j=d_j-\sum_{i\in I}x_{ij}^*$ for each $j\in J$. To show that $\gamma$ is a supergradient at $\lambda$, let $\bar\lambda\in\mathbb R^{|J|}$ be any vector of demand multipliers. The point $(x^*,y^*)$ is still feasible in the minimization defining
-$w(\bar\lambda)$ because both minimizations use the same set $\mathcal X$. Therefore,
+We now compute the supergradient of $w$ at $\lambda$. Fix $\lambda\in\mathbb R^{|J|}$ and let $(x^*,y^*)$ minimize $L(x,y,\lambda)$ over $\mathcal X$. Define $\gamma_j=d_j-\sum_{i\in I}x_{ij}^*$ for each $j\in J$. To show that $\gamma$ is a supergradient at $\lambda$, let $\bar\lambda\in\mathbb R^{|J|}$ be any vector of demand multipliers. The point $(x^*,y^*)$ is still feasible in the minimization defining $w(\bar\lambda)$ because both minimizations use the same set $\mathcal X$. Therefore,
 \[
-\begin{aligned}
-w(\bar\lambda)
-&\le L(x^*,y^*,\bar\lambda) \\
-&= L(x^*,y^*,\lambda)
-   + \sum_{j\in J}(\bar\lambda_j-\lambda_j)
-     \left(d_j-\sum_{i\in I}x_{ij}^*\right) \\
-&= w(\lambda)+\gamma^\top(\bar\lambda-\lambda).
-\end{aligned}
+w(\bar\lambda)\le L(x^*,y^*,\bar\lambda)
+=L(x^*,y^*,\lambda)+\sum_{j\in J}(\bar\lambda_j-\lambda_j)
+  \Bigl(d_j-\sum_{i\in I}x_{ij}^*\Bigr)
+=w(\lambda)+\gamma^\top(\bar\lambda-\lambda).
 \]
-This holds for every $\bar\lambda\in\mathbb R^{|J|}$, so $\gamma$
-satisfies the supergradient inequality in Proposition~4.9.1.
-The same proof applies to Track~C using its optimal shipments,
-since it relaxes the same demand equations.
+This holds for every $\bar\lambda\in\mathbb R^{|J|}$, so $\gamma$ satisfies the supergradient inequality in Proposition~4.9.1. The same proof applies to Track~C using its optimal shipments, since it relaxes the same demand equations.
 \hfill$\square$
 \end{proofbox}
 
@@ -403,7 +389,7 @@ since it relaxes the same demand equations.
 % well as the best value reached.
 % In 2(d), keep the two experiments separate
 \noindent\emph{Prediction before removing the shipment bounds.}
-Removing $x_{ij}\le d_j$ lets an open site send its entire capacity to one customer. We therefore expect a weaker bound. For the base model, the resulting single-site hull has only nonnegativity, capacity, and $0\le y_i\le1$. By LP duality (Proposition~4.8.3, p.~264), the best possible dual bound is now the original LP value. Let $D=\sum_j d_j$. In the original LP, $D=\sum_{i,j}x_{ij}\le\sum_i q_i y_i$, so adding aggregate capacity leaves the LP bound unchanged. For fixed $\lambda$, let $a_i(\lambda)$ be the cost of opening site $i$ from part~(a),including  its fixed cost and optimal reduced shipping cost.
+Removing $x_{ij}\le d_j$ lets an open site send its entire capacity to one customer. We therefore expect a weaker bound. For the base model, the resulting single-site hull has only nonnegativity, capacity, and $0\le y_i\le1$. By LP duality (Proposition~4.8.3, p.~264), the best possible dual bound is now the original LP value. Let $D=\sum_j d_j$. In the original LP, $D=\sum_{i,j}x_{ij}\le\sum_i q_i y_i$, so adding aggregate capacity leaves the LP bound unchanged. For fixed $\lambda$, let $a_i(\lambda)$ be the cost of opening site $i$ from part~(a), including  its fixed cost and optimal reduced shipping cost.
 A closed site costs zero, so the remaining problem is
 \[
 w_{\mathrm{cover}}(\lambda)=\lambda^\top d+
@@ -425,16 +411,13 @@ exactly its strengthened LP value. Track C started at $48{,}538.06$ and improved
 
 \noindent\emph{Prediction.}
 Let $D=\sum_j d_j$. In the original LP,
-$D=\sum_{i,j}x_{ij}\le\sum_i q_i y_i$, so adding aggregate capacity leaves the LP bound unchanged. Once demand is relaxed, closing every site gives cost zero at $\lambda=0$. Retaining aggregate capacity rules this out and forces us to pay an opening cost, so we expect a strictly higher bound at zero.
-
-For fixed $\lambda$, let $a_i(\lambda)=w_i^{\mathrm{open}}(\lambda)$
-be the open-site cost from 2(a), with shipment bounds retained. Since a closed site costs zero, the remaining problem is
+$D=\sum_{i,j}x_{ij}\le\sum_i q_i y_i$, so adding aggregate capacity leaves the LP bound unchanged. Once demand is relaxed, closing every site gives cost zero at $\lambda=0$. Retaining aggregate capacity rules this out and forces us to pay an opening cost, so we expect a strictly higher bound at zero. For fixed $\lambda$, let $a_i(\lambda)=w_i^{\mathrm{open}}(\lambda)$ be the open-site cost from 2(a), with shipment bounds retained. Since a closed site costs zero, the remaining problem is
 \[
 w_{\mathrm{cover}}(\lambda)=\lambda^\top d+
 \min_{y\in\{0,1\}^{|I|}}
 \left\{\sum_i a_i(\lambda)y_i:\ \sum_i q_i y_i\ge D\right\}.
 \]
-This is a 0--1 covering knapsack (Definition~5.1.2). For Track~C, each site contributes capacity $0$, $q_i$, or $q_i^{(2)}$ at its closed, small, or large cost from 2(a). We solved the knapsack exactly by dynamic programming at each evaluation.
+This is a 0-1 covering knapsack (Definition~5.1.2). For Track~C, each site contributes capacity $0$, $q_i$, or $q_i^{(2)}$ at its closed, small, or large cost from 2(a). We solved the knapsack exactly by dynamic programming at each evaluation.
 
 \noindent\emph{Result.}
 For Family~S, seed~301, ratio~4, retaining aggregate capacity raised the bound at $\lambda=0$ from zero to $28{,}125$ for CFL and $24{,}380$ for Track~C, as predicted. Starting from the strengthened LP's demand multipliers, the best bounds over 5,000 evaluations
@@ -456,59 +439,53 @@ the best bound changes, and how many nodes are explored.
 % at a time so that each comparison has a clear interpretation.
 
 \subsection*{(a) Integrality gaps and capacity ratios}
-% Compute (z_IP - z_LP)/z_IP for the base and strengthened formulations.
-% Use a small example to explain the effect of changing the capacity ratio.
-We solved the LP relaxations of (CFL) and $(\mathrm{CFL}^+)$ on all
-eighteen instances (\texttt{part3a.py}; the values are in the Part~2(c)
-table) and report $(z^*_{\mathrm{IP}}-z^*_{\mathrm{LP}})/z^*_{\mathrm{IP}}$.
-Both formulations have the same integer optimum, so the gaps differ only
-through the LP bound.
+We solved the LP relaxations of (CFL) and $(\mathrm{CFL}^+)$ on all eighteen
+instances (\texttt{part3a.py}) and report the integrality gap
+$(z^*_{\mathrm{IP}}-z^*_{\mathrm{LP}})/z^*_{\mathrm{IP}}$. Both formulations
+have the same integer optimum, so they differ only in their LP bound.
 
 \input{part3a_table}
 
-\noindent\emph{Formulation.}
-The gap of (CFL) is large and grows with the capacity ratio: on average
-4.2\%, 14.5\% and 29.7\% in family S at ratios 2, 4 and 8, and 0.7\%,
-4.8\% and 16.5\% in family L. Adding $x_{ij}\le d_jy_i$ cuts every gap to at
-most 3.4\%, with means between 0.2\% and 1.9\% and no clear trend in the
-ratio. The strengthened bound closes 36\% to 98\% of the original gap, and
-the share closed rises with the ratio (58\%, 88\% and 95\% on average in
-family S). The gaps of family L are smaller for both formulations. A likely reason
-is that with five times as many sites, each customer has more nearby sites,
-so consolidating demand at fully open sites costs the integer solution less
-extra transport.
+\subsubsection{Effect of the formulation}
+The LP of (CFL) is a weak bound. Its gap averages 4.2\%, 14.5\% and 29.7\% in
+family S at ratios 2, 4 and 8, and 0.7\%, 4.8\% and 16.5\% in family L. Adding
+$x_{ij}\le d_jy_i$ brings every gap below 3.4\%, and the gaps of
+$(\mathrm{CFL}^+)$ barely change with the ratio. Family L has smaller gaps for
+both formulations, likely because each customer has more nearby sites to
+choose from.
 
-\noindent\emph{Why the ratio matters.}
-In the LP relaxation of (CFL), the only link between $x$ and $y$ is
-$\sum_j x_{ij}\le q_iy_i$, so an optimal solution sets
-$y_i=\sum_j x_{ij}/q_i$. The fixed cost then acts as a charge of $f_i/q_i$
-per unit shipped. The generator sets $f_i\approx 420\sqrt{q_i}$, so this
-charge falls like $1/\sqrt{q_i}$ as capacities grow; on family S, seed 301,
-the average of $f_i/q_i$ is 41.1, 30.0 and 21.2 at ratios 2, 4 and 8. The LP
-uses the cheap charge to spread demand over many partially open sites near
-the customers, while the integer solution pays $f_i$ in full and
-consolidates. On that instance the LP's fixed charge is within 15\% of the
-optimum's at every ratio, but its transport cost at ratio 8 is 12{,}677
-against 24{,}697, which is 79\% of the gap. When capacities are tight
-(ratio 2), the optimum already opens six sites at 97\% utilization, so the
-LP has little room to spread demand and the gap is small. The new inequality
-forces $y_i\ge x_{ij}/d_j$: a site that serves all of customer $j$ must be
-fully open whatever its capacity, so the per-unit discount disappears. At
-ratio 8 the $(\mathrm{CFL}^+)$ transport cost is 24{,}701, within 4 of the
-optimum's.
+\subsubsection{Effect of the capacity ratio}
+In the LP of (CFL), a site that is a fraction $y_i$ open pays only $f_i y_i$
+but can ship up to $q_i y_i$. A larger ratio means larger $q_i$, so the LP
+needs to open each site only a little to serve nearby customers. It opens many
+sites near the customers at small fractions, pays little fixed cost, and
+avoids long shipments. The integer solution must open whole sites, so it opens
+fewer of them and ships farther. On family S, seed 301, ratio 8, the LP's
+transport cost is 12{,}677 against 24{,}697 in the optimum, which accounts for
+79\% of the gap. When capacities are tight (ratio 2), the optimum already uses
+almost all of its capacity, so the LP has little room to spread demand and the
+gap is small. In $(\mathrm{CFL}^+)$, a site that is a fraction $y_i$ open can
+supply at most that fraction of any customer's demand. Serving a customer
+fully from one site therefore requires $y_i=1$, whatever the capacity, so the
+larger ratio no longer helps the LP.
 
-\noindent\emph{Small example.}
-Two customers each demand 10 and are 4 cost units per unit apart. One
-candidate site sits at each customer, with $f=100$ and capacity $q=10\rho$,
-so $\rho$ is the capacity ratio. For $\rho\ge2$, the optimum opens one site
-and ships 10 units to the far customer, at cost $100+40=140$. The LP of
-(CFL) opens each site to $y=10/q=1/\rho$ and ships locally, at cost
-$200/\rho$. The gap is therefore 0\% at $\rho=1$, when both sites are needed,
-and 28.6\%, 64.3\% and 82.1\% at $\rho=2,4,8$. In $(\mathrm{CFL}^+)$, each
-customer needs $y_1+y_2\ge1$, so the LP pays at least 100 in fixed cost and
-$4(20-10(y_1+y_2))$ in transport. Its optimum is 140 at every $\rho$, and the
-gap is zero.
+\subsubsection{Small example}
+Two customers, A and B, each demand 10, and shipping between them costs 4 per
+unit. One candidate site sits at each customer, with fixed cost 100 and
+capacity $10\rho$, where $\rho$ is the capacity ratio. For $\rho\ge 2$, the
+optimum opens one site and ships 10 units to the other customer, at cost
+$100+40=140$. The LP of (CFL) instead opens each site to $y=1/\rho$ and serves
+both customers locally, at cost $200/\rho$. In $(\mathrm{CFL}^+)$, serving a
+customer locally needs its site fully open, and the LP optimum equals 140.
 
+\begin{center}{\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Capacity ratio $\rho$ & 1 & 2 & 4 & 8 \\ \midrule
+Integer optimum & 200 & 140 & 140 & 140 \\
+LP of (CFL) & 200 & 100 & 50 & 25 \\
+Gap of (CFL) & 0\% & 28.6\% & 64.3\% & 82.1\% \\
+Gap of $(\mathrm{CFL}^+)$ & 0\% & 0\% & 0\% & 0\% \\
+\bottomrule\end{tabular}\par}\end{center}
 \subsection*{(b) Primal heuristics and pruning}
 % Compare baseline with Heuristics=0.05. Report root gaps, nodes, and
 % runtime. Use Theorem 5.3.1 to explain which nodes an incumbent can prune.
