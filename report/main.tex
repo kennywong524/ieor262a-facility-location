@@ -386,12 +386,11 @@ This holds for every $\bar\lambda\in\mathbb R^{|J|}$, so $\gamma$ satisfies the 
 \subsection*{(d) Shipment bounds and initialization from LP duals}
 
 \noindent\emph{Removing shipment bounds.}
-We expected a weaker bound because removing $x_{ij}\le d_j$ lets an open site send its entire capacity to one customer. For (CFL),
-Part~1(c) shows that the single-site convex hull with shipment bounds includes $x_{ij}\le d_jy_i$. Without shipment bounds, the hull reduces to $x_{ij}\ge0$, $\sum_j x_{ij}\le q_i y_i$, and $0\le y_i\le1$. By Proposition~4.8.3, maximizing the Lagrangian bound gives the strengthened LP value in the first case and the original LP value in the second.
+We expected a weaker bound because removing $x_{ij}\le d_j$ lets an open site send its entire capacity to one customer. For (CFL), Part~1(c) shows that the single-site convex hull with shipment bounds includes $x_{ij}\le d_jy_i$. Without shipment bounds, the hull reduces to $x_{ij}\ge0$, $\sum_j x_{ij}\le q_i y_i$, and $0\le y_i\le1$. By Proposition~4.8.3, maximizing the Lagrangian bound gives the strengthened LP value in the first case and the original LP value in the second case.
 
 For Family~S, seed~301, ratio~4, we kept the 
 \noindent\emph{zero start} and the 5,000-evaluation limit from 2(c). Removing shipment bounds lowered
-the best bound from $48{,}673$ to $39{,}686$ for (CFL) and from $48{,}674$ to $34{,}258$ for Track~C. For (CFL), the bounds of pre-Track C and Track C fell just below their respective LP targets of $48{,}696.70$ and $40{,}480.69$.
+the best bound from $48{,}673$ to $39{,}686$ for (CFL) and from $48{,}674$ to $34{,}258$ for Track~C. For (CFL), the best bound with shipment bounds was $48{,}673$, just below the strengthened LP value of $48{,}696.70$. Without shipment bounds, the best bound was $39{,}686$, below the original LP value of $40{,}480.69$.
 
 \noindent\emph{Starting from LP duals.}
 With shipment bounds retained, we expected the strengthened LP's optimal demand multipliers to attain its value immediately for (CFL).
@@ -403,12 +402,11 @@ the LP-dual start gave a higher best bound than the zero start for both models (
 \subsection*{(e) Aggregate capacity and the knapsack bound}
 
 \noindent\emph{Prediction.}
-Let $D=\sum_j d_j$. The original LP already implies aggregate capacity: summing the demand equations and then the site capacities gives
-$D=\sum_{i,j}x_{ij}\le\sum_i q_i y_i$. This inequality that does not change the LP bound but change the Lagrangians bound. Once demand is relaxed, however, every site can close. Retaining aggregate capacity excludes that choice, so we expected a strictly higher bound at $\lambda=0$, where the model must now pay to open enough capacity to cover $D$.
+Let $D=\sum_j d_j$. The original LP already implies aggregate capacity. Summing the demand equations and then the site capacities gives $D=\sum_{i,j}x_{ij}\le\sum_i q_i y_i$. This inequality does not change the LP bound but change the Lagrangians bound. Once demand is relaxed, however, every site can close. Retaining aggregate capacity made that choice to close impossible, so we expected a strictly higher bound at $\lambda=0$, where the model must now pay to open enough capacity to cover $D$.
 
 \noindent\emph{Knapsack formulation.}
 For fixed $\lambda$, let $a_i(\lambda)=w_i^{\mathrm{open}}(\lambda)$ be the cost from 2(a) of opening site $i$ and choosing its shipments,
-with $x_{ij}\le d_j$ retained. A closed site costs zero. Selecting which sites to open therefore gives the 0--1 covering knapsack
+with $x_{ij}\le d_j$ retained. A closed site costs zero. Selecting which sites to open therefore gives the 0-1 covering knapsack
 (Definition~5.1.2)
 \[
 w_{\mathrm{cover}}(\lambda)=\lambda^\top d+
