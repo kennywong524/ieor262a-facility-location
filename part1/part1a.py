@@ -3,8 +3,8 @@
 import argparse
 from itertools import product
 
-from cfl_data import family
-from cfl_model import GUROBI_SETTINGS, build_cfl, solve
+from part1.cfl_data import family
+from part1.cfl_model import GUROBI_SETTINGS, build_cfl, solve
 
 
 def fractional_openings(variable):
