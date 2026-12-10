@@ -6,17 +6,18 @@ __pycache__/
 *.lic
 gurobi.env
 gurobi.log
-/instances/
+/part1/instances/
+/part3/instances/
 /report/*.aux
 /report/*.fdb_latexmk
 /report/*.fls
 /report/*.log
 /report/*.out
 /report/*.pdf
-/.family_l.lock
-/part2de_results*/.lock
-/part2de_results*/*.json
-/part2de_results*/*.tmp
+/part2/.family_l.lock
+/part2/part2de_results*/.lock
+/part2/part2de_results*/*.json
+/part2/part2de_results*/*.tmp
 
 /build/
 /part3/example/
