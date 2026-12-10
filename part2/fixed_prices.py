@@ -4,8 +4,8 @@ from math import isclose
 import numpy as np
 import pyomo.environ as pyo
 
-from cfl_data import family
-from cfl_model import build_cfl, solve
+from part1.cfl_data import family
+from part1.cfl_model import build_cfl, solve
 from part2.lagrangian import FacilityLagrangian
 
 

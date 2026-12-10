@@ -6,11 +6,11 @@ import os
 from contextlib import redirect_stdout
 from pathlib import Path
 
-from cfl_data import family
+from part1.cfl_data import family
 from part2.make_part2c_table import render
 from part2.part2c_compare import gurobi_benchmarks
 
-DIRECTORY = Path(__file__).resolve().parents[1]
+DIRECTORY = Path(__file__).resolve().parent
 
 
 def case_key(row):

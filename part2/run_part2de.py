@@ -15,7 +15,7 @@ import numpy as np
 from part2.lagrangian import FacilityLagrangian, ascent
 
 
-HERE = Path(__file__).resolve().parents[1]
+HERE = Path(__file__).resolve().parent
 PARAMETER_NAMES = ("family", "seed", "ratio", "model")
 
 
@@ -225,16 +225,9 @@ def run(args, project, out):
 
 
 def main():
-    candidates = (HERE, Path.cwd(), Path.home() / "Downloads" / "Team3-Gurobi-Mac")
-    default_project = next(
-        (folder for folder in candidates
-         if all((folder / name).is_file() for name in ("cfl_data.py", "cfl_model.py"))
-         and any((folder / name).is_file() for name in ("part2c_results.csv", "part2c_gurobi.csv"))),
-        HERE,
-    )
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--project", type=Path, default=default_project,
-                        help="The extracted Part 2(c) folder with cfl_data.py and the benchmark CSV.")
+    parser.add_argument("--project", type=Path, default=HERE,
+                        help="Part 2 benchmark directory. An extracted standalone project is also supported.")
     parser.add_argument("--family", nargs="+", choices=("S", "L"), default=["S", "L"])
     parser.add_argument("--seed", nargs="+", type=int, choices=(301,302,303), default=[301,302,303])
     parser.add_argument("--ratio", nargs="+", type=int, choices=(2,4,8), default=[2,4,8])
@@ -244,9 +237,12 @@ def main():
     if args.iterations < 1:
         parser.error("The iteration count must be positive.")
     project = args.project.expanduser().resolve()
-    if not (project / "cfl_model.py").is_file() or not (project / "cfl_data.py").is_file():
-        parser.error(f"Could not find cfl_model.py and cfl_data.py in {project}. Use --project to select the Part 2(c) folder.")
-    sys.path.insert(0, str(project))
+    if project == HERE.parent:
+        project = HERE
+    model_dir = HERE.parent / "part1" if project == HERE else project
+    if not all((model_dir / name).is_file() for name in ("cfl_model.py", "cfl_data.py")):
+        parser.error(f"Could not find cfl_model.py and cfl_data.py in {model_dir}.")
+    sys.path.insert(0, str(model_dir))
     local_license = Path.home() / "gurobi.lic"
     if local_license.is_file():
         os.environ.setdefault("GRB_LICENSE_FILE", str(local_license))

@@ -1,5 +1,5 @@
 import numpy as np
-from cfl_data import family
+from part1.cfl_data import family
 from part2.part2a import evaluate_w
 import matplotlib.pyplot as plt
 
