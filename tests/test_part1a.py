@@ -3,8 +3,8 @@
 import unittest
 from itertools import product
 
-from cfl_data import family
-from cfl_model import build_cfl, solve
+from part1.cfl_data import family
+from part1.cfl_model import build_cfl, solve
 
 
 class Part1aTest(unittest.TestCase):

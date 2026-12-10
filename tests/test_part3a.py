@@ -1,7 +1,7 @@
 """Check the Part 3(a) gaps against the properties the report relies on."""
 import unittest
 
-from part3a import gaps, load_rows
+from part3.part3a import gaps, load_rows
 
 
 class Part3aTests(unittest.TestCase):
