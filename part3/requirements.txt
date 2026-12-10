@@ -1,0 +1,4 @@
+numpy
+pyomo>=6.8
+gurobipy>=13,<14
+matplotlib>=3.7
