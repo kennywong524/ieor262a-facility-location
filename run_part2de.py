@@ -39,7 +39,6 @@ def read_json(path):
 
 def benchmark_rows(project):
     rows = {}
-    # The user's academic Gurobi runs take precedence over preliminary benchmarks.
     for name in ("part2c_results.csv", "part2c_gurobi.csv"):
         path = project / name
         if path.exists():
@@ -109,7 +108,6 @@ def run_e(model, lp_prices, c_prices, d_result, iterations):
 
 
 def check_values(row, d, e):
-    # The old CSV is rounded to cents. All new calculations use full precision.
     tol = 0.021
     lp, stronger, c_best = (float(row[k]) for k in ("lp", "strengthened_lp", "best_w"))
     if max(d["d_zero_best"], d["d_lp_best"]) > lp + tol:
