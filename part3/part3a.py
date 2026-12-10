@@ -11,7 +11,7 @@ import csv
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-TABLE = HERE / "report" / "part3a_table.tex"
+TABLE = HERE.parent / "report" / "part3a_table.tex"
 
 
 def load_rows(path=HERE / "part2c_results.csv"):
@@ -93,7 +93,7 @@ def main():
         print(f"{r['family']:<7}{r['seed']:>5}{r['ratio']:>6}{r['lp']:>13,.2f}{r['lp_plus']:>13,.2f}"
               f"{r['ip']:>13,.2f}{r['gap']:>8.2%}{r['gap_plus']:>8.2%}")
     TABLE.write_text(render(records))
-    print(f"Wrote {TABLE.relative_to(HERE)}")
+    print(f"Wrote {TABLE.relative_to(HERE.parent)}")
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
 """Starter code for the IEOR 262A group project: the base CFL model in Pyomo,
 solved with Gurobi.  Extend it; do not treat it as complete.
 
-    python cfl_model.py
+    python -m part1.cfl_model
 
 The script
   1. builds (CFL) for an instance of a family (S by default),
@@ -26,7 +26,10 @@ bound at the end of the root node, after the cuts.
 import os
 import time
 import pyomo.environ as pyo
-from cfl_data import family
+if __package__:
+    from .cfl_data import family
+else:
+    from cfl_data import family
 
 GUROBI_SETTINGS = {'Presolve': 0, 'Cuts': 0, 'Heuristics': 0}
 INSTANCES = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'instances')

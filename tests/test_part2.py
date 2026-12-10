@@ -4,9 +4,9 @@ import unittest
 
 import numpy as np
 
-from cfl_data import family
-from lagrangian import FacilityLagrangian, cover_choices
-from part2a import evaluate_w
+from part1.cfl_data import family
+from part2.lagrangian import FacilityLagrangian, cover_choices
+from part2.part2a import evaluate_w
 
 
 class Part2Tests(unittest.TestCase):

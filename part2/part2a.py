@@ -1,4 +1,4 @@
-from cfl_data import family
+from part1.cfl_data import family
 
 def evaluate_w(lam, inst, include_x_bounds=True):
     I = inst["I"]

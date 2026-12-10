@@ -1,7 +1,7 @@
 """Instance generator for the IEOR 262A group project:
 capacitated facility location (CFL).
 
-    from cfl_data import generate, family
+    from part1.cfl_data import generate, family
     inst = generate(m=20, n=50, ratio=4.0, seed=1)
     inst = family('L', ratio=8, seed=2)
 

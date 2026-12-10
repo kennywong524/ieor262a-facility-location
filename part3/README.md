@@ -1,12 +1,14 @@
 # Part 3 — LP gaps, branch and cut, and scaling
 
-The runnable source from [Team3-Part3-source.zip](../Team3-Part3-source.zip) is unpacked here. Its course model, generator and Part 2(c) reference CSV are pinned copies of the inputs used in the experiments. The [runner](run_part3.py) applies solver settings to individual experiments.
+The runnable source from [Team3-Part3-source.zip](Team3-Part3-source.zip) is unpacked here. Its course model, generator and Part 2(c) reference CSV are pinned copies of the inputs used in the experiments. The [runner](run_part3.py) applies solver settings to individual experiments.
 
 ## Read the completed results
 
 [Part 3 write-up](../report/part3.tex) · [All instance-level tables](../report/part3_appendix.tex) · [Run coverage](../report/p3_coverage.tex)
 
 The submitted run contains 324 Family S cases, 324 Family L cases and 20 scaling records. Of the 668 records, 447 proved optimality and 221 reached the time limit. The compiled report files in `report/` can be read independently of a fresh solve.
+
+The standalone [3(a) gap script](part3a.py) also recreates the earlier CFL-only table. Run `python part3a.py` from this folder.
 
 ## Run the benchmarks
 

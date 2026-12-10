@@ -1,8 +1,8 @@
-"""Team 3, IEOR 262A, Part 2(c). Run next to cfl_data.py and cfl_model.py.
+"""Team 3, IEOR 262A, Part 2(c). Run from the repository root.
 
-python part2c_compare.py --family L --seed 301 --ratio 4
-python part2c_compare.py --family S --seed 301 --ratio 4 --excerpt
-python part2c_compare.py --dual-only
+python -m part2.part2c_compare --family L --seed 301 --ratio 4
+python -m part2.part2c_compare --family S --seed 301 --ratio 4 --excerpt
+python -m part2.part2c_compare --dual-only
 By default all S/L instances and both models are included. Results are CSV.
 """
 import argparse
@@ -11,7 +11,7 @@ import math
 import sys
 from itertools import product
 
-from cfl_data import family
+from part1.cfl_data import family
 
 
 def best_bound(instance, modular, max_iter=5000, tolerance=1e-3):
@@ -62,7 +62,7 @@ def best_bound(instance, modular, max_iter=5000, tolerance=1e-3):
 def gurobi_benchmarks(instance, modular, time_limit, progress=None):
     """Return the two LP values, a proven IP value or any incumbent, and status."""
     import pyomo.environ as pyo
-    from cfl_model import GUROBI_SETTINGS, build_cfl, solve
+    from part1.cfl_model import GUROBI_SETTINGS, build_cfl, solve
 
     lp_values = []
     for strengthened in (False, True):

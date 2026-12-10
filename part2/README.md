@@ -13,12 +13,12 @@ The first command compares the [greedy evaluation](lagrangian.py) with a Pyomo/G
 
 ## 2(c) — Subgradient, LP and IP benchmarks
 
-To print the [report excerpt](../report/part2c.tex) and recreate the numerical table from the [saved benchmarks](../part2c_results.csv):
+To print the [report excerpt](../report/part2c.tex) and recreate the numerical table from the [saved benchmarks](part2c_results.csv):
 
 ```bash
 mkdir -p build/part2
 python -m part2.part2c_compare --family S --seed 301 --ratio 4 --excerpt
-python -m part2.make_part2c_table part2c_results.csv > build/part2/part2c_gurobi_table.tex
+python -m part2.make_part2c_table part2/part2c_results.csv > build/part2/part2c_gurobi_table.tex
 ```
 
 To recompute all 36 rows (two models for each of 18 instances):
@@ -43,10 +43,10 @@ python -m part2.bounds_table part2/published_bounds.csv > build/part2/part2de_ta
 
 ```bash
 python -u -m part2.run_part2de
-python -m part2.bounds_table part2de_results/part2de_results.csv > build/part2/fresh_part2de_table.tex
+python -m part2.bounds_table part2/part2de_results/part2de_results.csv > build/part2/fresh_part2de_table.tex
 ```
 
-For one instance, use `python -u -m part2.run_part2de --family S --seed 301 --ratio 4`. The [runner](run_part2de.py) writes checkpoints in `part2de_results/` and reuses finished cases on restart. It uses the checked-in `part2c_results.csv` and `part2c_prices.npz`; a local `part2c_gurobi.csv`, if present, takes precedence. The default is 5,000 evaluations. Fresh solver versions or alternative optimal LP duals can give different finite-iteration bounds.
+For one instance, use `python -u -m part2.run_part2de --family S --seed 301 --ratio 4`. The [runner](run_part2de.py) writes checkpoints in `part2/part2de_results/` and reuses finished cases on restart. It uses the checked-in `part2c_results.csv` and `part2c_prices.npz`; a local `part2/part2c_gurobi.csv`, if present, takes precedence. The default is 5,000 evaluations. Fresh solver versions or alternative optimal LP duals can give different finite-iteration bounds.
 
 | Report column | CSV field | Interpretation |
 | --- | --- | --- |

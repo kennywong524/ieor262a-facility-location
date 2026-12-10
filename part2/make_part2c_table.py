@@ -1,6 +1,6 @@
 """Make an Overleaf table from part2c_compare.py CSV output.
 
-python make_part2c_table.py part2c_results.csv > part2c_bounds.tex
+python -m part2.make_part2c_table part2/part2c_results.csv > part2c_bounds.tex
 """
 import csv
 import sys
