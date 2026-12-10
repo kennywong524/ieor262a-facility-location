@@ -1,0 +1,35 @@
+\section{LP gaps, branch and cut, and scaling}
+\noindent We compare the base and strengthened formulations for both CFL and modular capacity (Track~C). Each family has three seeds (301--303) and three capacity ratios (2, 4, 8). Parts (b)--(e) share a single baseline per instance and formulation. Presolve, cuts, and heuristics are off except for the feature named in each experiment. Detailed results appear in the Part~3 appendix.
+\input{p3_coverage}
+
+\subsection*{(a) Integrality gaps and capacity ratios}
+\emph{Expectation.} Both formulations have the same integer solutions; the strengthened LP is a subset of the original LP. Its gap $(z^*_{\rm IP}-z^*_{\rm LP})/z^*_{\rm IP}$ can only decrease. Larger sites can satisfy more demand at a smaller fractional opening, so we expect larger gaps for the original model as the capacity ratio rises. We reuse the Pyomo/Gurobi benchmarks from Part~2(c).
+\input{p3_a}
+
+\emph{Small example.} Put one site at each of two customers with demand 10 each. Opening costs 100, capacity is $10\rho$ at either site, and shipping costs 0 locally or 4 per unit across sites. At $\rho=1$, both sites must open; the IP and both LPs cost 200. At $\rho\ge2$, one site can serve both customers, so the IP costs 140. The original LP ships locally and opens each site to $1/\rho$, at cost $200/\rho$. The disaggregated bounds require $y_1+y_2\ge1$ and at least $10(2-y_1-y_2)$ units of cross-shipping. Hence cost is at least $100(y_1+y_2)+40(2-y_1-y_2)\ge140$, attained with one open site. At ratios 2, 4 and 8 the original gaps are 28.6\%, 64.3\% and 82.1\%; all three strengthened gaps are zero.
+
+\subsection*{(b) Primal heuristics and pruning}
+\emph{Prediction.} With \texttt{Heuristics=0.05}, we expect an earlier feasible solution and fewer explored nodes. A better incumbent lowers the upper bound $U$. By Theorem~5.3.1(i), the minimum node LP value $L_N$ bounds every feasible completion from below, so $L_N\ge U$ permits pruning; an infeasible relaxation also fathoms the node. An integer LP minimizer solves the node by (ii). Division preserves the optimum by (iii). Heuristics can change the gap to the incumbent without changing the formulation LP. Their own work can offset time saved by pruning.
+\input{p3_b}
+
+\subsection*{(c) Branching rules and a feasible MIP start}
+\emph{Prediction.} Most-fractional branching (\texttt{VarBranch=2}) chooses a binary value nearest $1/2$, cheaply. Strong branching (\texttt{VarBranch=3}) probes both children of several candidates. We expect strong branching to use fewer nodes than most-fractional branching, at a higher cost per node (Remark~5.3.5). We compare both with automatic branching using the same baseline.
+ 
+\emph{Our start.} At each unused site and allowed size, tentatively serve the remaining customers in increasing unit shipping cost until capacity or demand runs out. Score each choice by (fixed cost $+$ tentative shipping cost)/units served. Open the lowest-scoring choice, commit its shipments, and repeat. For Track~C the two sizes compete, and we use each site at most once. Each nonfinal choice exhausts its capacity. Total small capacity covers demand, so the rule terminates feasibly; individual shipments never exceed customer demand. We give Gurobi both the openings and the shipments. An initial upper bound should reduce the number of nodes, especially when the baseline finds an incumbent late.
+\input{p3_c}
+
+\subsection*{(d) Node selection}
+\emph{Prediction.} We expect \texttt{MIPFocus=1} to find an incumbent earlier and \texttt{MIPFocus=3} to raise the dual bound earlier. A depth-first dive reaches a leaf quickly; best-first processes the open node with the smallest lower bound (Example~5.3.2 and Exercise~11 of Section~5.3). The focus settings change several search decisions, so a trace illustrates these priorities without identifying a unique node-selection rule.
+
+\emph{Which child first?} If closing site $i$ leaves too little possible capacity to meet demand, explore $y_i=1$ first; the other child is infeasible. Otherwise, for a feasibility dive, try $y_i=1$ first when the fractional site supplies substantial demand cheaply or $y_i$ is near one. When $y_i$ is near zero and nearby open capacity can absorb its shipments cheaply, try $y_i=0$ first to avoid $f_i$. For Track~C, apply the same reasoning to the marginal capacity and fixed cost of the chosen size.
+\input{p3_d}
+
+\subsection*{(e) Root cuts}
+\emph{Prediction.} We expect aggressive cuts (\texttt{Cuts=2}) to close more of the original root gap than the baseline. For implied bounds alone (\texttt{Cuts=0}, \texttt{ImpliedCuts=2}), Part~1(b) suggests a larger improvement on the original formulation: $x_{ij}\le d_jy_i$ (or $d_j(s_i+\ell_i)$) is already present in the strengthened LP. Separation may generate only some of these inequalities, or other valid bounds. Equality with the strengthened LP benchmark is an empirical question.
+ 
+We record the bound $z_{\rm root}$ after root processing and the fraction $(z_{\rm root}-z^*_{\rm LP})/(z^*_{\rm IP}-z^*_{\rm LP})$; a zero denominator gives an undefined fraction. The capacity rows mix continuous flows with discrete openings, so flow-cover cuts are natural. Ordinary binary covers (handout Section~5.5.4; Section~5.6.2 in the complete notes) can also arise from derived capacity constraints: if closing a group leaves insufficient capacity, at least one site in it must open. We distinguish the log labels \emph{Cover} and \emph{Flow cover}. Separation, extra LP rows and repeated LP solves at the root cost time. The cut pool and tailing off explain how a tighter bound can lead to a slower solve (handout, Definition~5.5.9 in Section~5.5.6; Definition~5.5.6 in the complete course-note edition).
+\input{p3_e}
+
+\subsection*{(f) Scaling with the number of sites}
+\emph{Prediction.} With five customers per site, raising $m=|I|$ increases both the number of opening decisions and the number $5m^2$ of continuous shipment variables. We expect longer solves and do not expect a monotone node count across different generated instances. We fix seed 301 and ratio 4 and use $m=20,40,60,80,100$ for all four formulations. Binary enumeration considers $2^m$ opening vectors even before shipping is optimized (Section~5.1.8). Track~C has $3^m$ possible size choices; the requested $2^m$ curve refers to CFL. Timed-out node counts describe only the explored portion of the tree.
+\input{p3_f}

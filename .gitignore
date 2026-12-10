@@ -17,3 +17,7 @@ gurobi.log
 /part2de_results*/.lock
 /part2de_results*/*.json
 /part2de_results*/*.tmp
+
+/build/
+/part3/example/
+/part3/part3_results/
