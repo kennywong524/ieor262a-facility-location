@@ -1,9 +1,9 @@
 \documentclass[11pt]{article}
 \usepackage[
-    top=0.5in,
-    bottom=0.45in,
-    left=0.4in,
-    right=0.4in
+    top=0.7in,
+    bottom=0.7in,
+    left=0.7in,
+    right=0.7in
 ]{geometry}
 \usepackage{amsmath,amssymb,booktabs,amsthm}
 \usepackage[breakable]{tcolorbox}
@@ -125,7 +125,7 @@ Track C.
 \href{https://github.com/kennywong524/ieor262a-facility-location}{\underline{GitHub code}}\par
 
 \begin{proofbox}
-\begin{Verbatim}[breaklines=true,fontsize=\fontsize{8}{7.2}\selectfont]
+\begin{Verbatim}[breaklines=true,fontsize=\fontsize{10}{7.2}\selectfont]
 Family S | ratio 4 | seed 301 | site IDs are zero-based | Gurobi options: Presolve=0, Cuts=0, Heuristics=0
 
 CFL: LP = 40480.69, IP = 49932.72, LP gap = 18.93%
@@ -266,9 +266,6 @@ Across all nine family~S instances, our tests verified that
 every solution met demand and respected site capacities, and that
 $z_{\mathrm{LP}}\le z_{\mathrm{IP}}$ for both (CFL) and (CFL-C).
 
-\vspace{\baselineskip} 
-{\small\emph{AI usage statement: We used the course notes for the formulations and proofs, the course starter files for instance generation and the base Pyomo model. We used OpenAI ChatGPT (Codex, GPT-6.2 Astra) to help test Part 1(a) code, interpret solver output, check the proofs we came up with in Parts 1(b)--(c), and format the report.}\par}
-
 \section{Lagrangian relaxation}
 \subsection*{(a) Site subproblems and the greedy rule}
 % Write the Lagrangian and collect the terms for one site. For an open site,
@@ -318,23 +315,25 @@ The capacity constraint $\sum_{j\in J}x_{ij}\le q_i y_i=0$ and nonnegativity for
 \noindent\textbf{Case 2: Open ($y_i=1$).}
 We minimize $f_i+\sum_{j\in J}(c_{ij}-\lambda_j)x_{ij}$ over
 shipments $x_i$ subject to $\sum_{j\in J}x_{ij}\le q_i$ and $0\le x_{ij}\le d_j$ for every $j\in J$.
-This is a continuous knapsack problem with capacity $q_i$ and upper bound on allocation $d_j$. This can be solved with a greedy approach where we sort customer $j$ in increasing order of the reduced cost $(c_{ij}-\lambda_j)$. Considering this increasing order, if $c_{ij}-\lambda_j<0$, we allocate all of customer $j$'s demand $d_j$ as $x_{ij}$ while respecting its total capacity $q_i$. Stop when the facility capacity is exhausted and then take a fraction of the next customer's demand or when all remaining reduced costs are nonnegative. By Remark~5.3.3, the greedy shipments $x_{ij}^*$ give
+This is a continuous knapsack problem with capacity $q_i$ and upper bound on allocation $d_j$. This can be solved with a greedy approach where we sort customer $j$ in increasing order of the reduced cost $(c_{ij}-\lambda_j)$. Considering this increasing order, if $c_{ij}-\lambda_j<0$, we allocate all of customer $j$'s demand $d_j$ as $x_{ij}$ while respecting its total capacity $q_i$. For each customer with negative reduced cost, ship the smaller of its demand and the site’s remaining capacity. Stop when capacity reaches zero or the next reduced cost is nonnegative. By Remark~5.3.3, the greedy shipments $x_{ij}^*$ give
 $w_i^{\mathrm{open}}(\lambda)=f_i+\sum_{j\in J}(c_{ij}-\lambda_j)x_{ij}^*$. Since closing costs zero, $w_i(\lambda)=\min\{0,w_i^{\mathrm{open}}(\lambda)\}$. Opening is cheaper when the shipping savings exceed $f_i$. At equality, either choice is optimal.
 
-\noindent\emph{Prediction.} With $\lambda_j=40$ for all $j$, we expect some sites to open because savings on routes with $c_{ij}<40$ can cover the fixed cost. The greedy rule solves each site's knapsack exactly,
-so its bound should match Gurobi's.
+\noindent\emph{Prediction.} With $\lambda_j=40$ for all $j$, we expect some sites to open because savings on routes with $c_{ij}<40$ can cover the fixed cost. The greedy rule solves each site's knapsack exactly, so its bound should match Gurobi's.
 
 \noindent\emph{Pyomo output:}\hfill%
 \href{https://github.com/kennywong524/ieor262a-facility-location}{\underline{GitHub code}}\par
 
 \begin{proofbox}
-\begin{Verbatim}[breaklines=true,fontsize=\fontsize{8}{7.2}\selectfont]
+
+\begin{Verbatim}[breaklines=true,fontsize=\fontsize{10}{7.2}\selectfont]
 Family S, ratio 4, seed 301, lambda[j] = 40
 Model      Greedy w     Pyomo w   Site choices
 CFL       13,950.68   13,950.68   14 open, 6 closed
 CFL-C    -10,793.31  -10,793.31   3 small, 12 large, 5 closed
 \end{Verbatim}
+
 \end{proofbox}
+
 \noindent\emph{Result.}
 Both the greedy method and Pyomo results were the same at every site. The base model opened 14 of 20 sites and gave $w(40\mathbf{1})=13{,}950.68$. Track C opened 3 small and 12 large facilities and gave $w_{\mathrm C}(40\mathbf{1})=-10{,}793.31$. Track C's bound is negative at these multipliers because, once demand is relaxed, several sites can each earn the $40$-per-unit credit for shipping to the same customer, even when their combined shipments exceed that customer's demand.
 \endgroup
@@ -422,8 +421,45 @@ $49{,}242$ and $49{,}246$, respectively. Both were below the integer optimum of 
 \emph{Cover best} bound for every instance.
 
 \input{part2de_table}
+\paragraph{Plan for Part 3.} We will compare LP gaps for CFL and Track~C
+with and without strengthening, then test Gurobi settings and our MIP start
+on families S and L. Since we realize that the full batch can take several hours, we will reuse one baseline per instance and formulation, cap each solve at 60 seconds,
+and save completed runs so we do not waste any outputs. We will also compare node counts and runtime as the number of sites grows from 20 to 100.
 
 \input{part3}
+
+\newpage
+\section{Consistency checks}
+
+For all 18 Family~S and~L instances, we checked both CFL and Track~C.
+In all 36 instance--model pairs, the reported objectives satisfied
+$z_{\mathrm{LP}} \le z_{\mathrm{LP}^+} \le z_{\mathrm{IP}}$.
+The best Lagrangian bounds from Parts~2(c)--(e) also stayed below
+or equaled the corresponding reference integer cost, within solver
+tolerance. For Part~3, we checked the feasibility of every reported incumbent
+and recomputed its objective. For each instance and model, runs that
+proved optimality agreed within $0.02$ across solver settings and
+across the original and strengthened formulations. Of the 668
+experiment records, 447 reported optimality and 221 reached the time
+limit. The Part~3 checks recorded 4,421 passes and zero failures.
+
+\section{Contributions}
+
+\textbf{Our team:} Ashlee, Charmaine, Helen, Kenny worked together to each write code and parts of the report. Code and proofs were doen equally and verified together. Predictions were also done at the start of each respective section before experiment results. We packaged Part 3 separately (in .zip) so it can be run with its own Gurobi settings while Part 1 and Part 2 remain reproducible with their original settings. The Part 3 runner applied changes such as enabling heuristics for individual experiments. Individual contributions are listed below.
+
+\noindent\textbf{Ashlee Liu} computed the Part~3(a) integrality gaps for (CFL), (CFL$^+$) and Track~C across all 18 instances, verified the LP values, and added the results to the report.
+
+
+\noindent\textbf{Charmaine Yuen} drafted the mathematical formulation of the Track C modular capacity extension in Part 1 and developed the reasoning behind the LP relaxation and formulation strengthening.
+
+\noindent\textbf{Helen Chang} 
+drafted the lagrangian relaxation, proof of splitting into individual facility subproblem, supergradient and its concavity, and subgradient method implementation.
+
+\noindent\textbf{Kenny Wongchamcharoen} drafted the strengthening and
+convex hull proofs in Part~1, ran the Part~2 and Part~3 benchmarks, and incorporated the solver results into the report.
+
+\section{Sources and AI use}
+We used the course notes for the formulations and proofs, the course starter files for instance generation and the base Pyomo model. We used OpenAI ChatGPT (Codex, GPT-6.2 Astra) to help test code, interpret solver output, check the proofs we came up with in part 1 and 2, and format the report in \LaTeX.
 
 \newpage
 \input{report/part3_appendix}
